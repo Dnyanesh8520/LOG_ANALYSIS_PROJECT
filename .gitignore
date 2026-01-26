@@ -1,18 +1,67 @@
-# Python
+# =========================
+# Python bytecode / cache
+# =========================
 __pycache__/
 *.py[cod]
+*$py.class
 
-# Virtual environment
+# =========================
+# Virtual environments
+# =========================
 .venv/
 venv/
 env/
+ENV/
 
-# VS Code
+# =========================
+# Build / packaging artifacts
+# =========================
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# =========================
+# Installer / packaging caches
+# =========================
+pip-wheel-metadata/
+pip-log.txt
+
+# =========================
+# Test & coverage artifacts
+# =========================
+.coverage
+htmlcov/
+.pytest_cache/
+
+# =========================
+# IDE / Editor files
+# =========================
 .vscode/
+.idea/
+*.iml
 
-# OS
+# =========================
+# OS-specific files
+# =========================
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Logs
+# =========================
+# Logs & runtime output
+# =========================
 *.log
+alerts.csv
+alerts.json
+
+# =========================
+# Sample / local data (optional)
+# =========================
+sample_logs/
+
+# =========================
+# Temporary files
+# =========================
+*.tmp
+*.swp

@@ -8,9 +8,14 @@ version = "0.1.0"
 description = "CLI tool for application and Nginx log analytics"
 readme = "README.md"
 requires-python = ">=3.9"
+
 authors = [
-  { name="Dnyanesh" }
+  { name = "Your Name" }
 ]
 
+[tool.setuptools.packages.find]
+include = ["analyzer"]
+
 [project.scripts]
-log-analyzer = "main:main"
+log-analyzer = "analyzer.cli:main"
+
