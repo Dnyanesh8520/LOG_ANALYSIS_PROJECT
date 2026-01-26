@@ -35,24 +35,24 @@ Built to demonstrate **real-world backend / SRE skills**:
 ---
 
 ## 📂 Project Structure
-log_analyzer/
-│
-├── analyzer/
-│ ├── init.py
-│ ├── reader.py # File reading
-│ ├── parser.py # Application log parser
-│ ├── analytics.py # App log analytics
-│ ├── alerts.py # Alert detection
-│ ├── output.py # CSV / JSON exporters
-│ ├── nginx_parser.py # Nginx log parser (regex)
-│ └── nginx_analytics.py # Nginx analytics
-│
-├── sample_logs/
-│ ├── access.log
-│ └── nginx_access.log
-│
-├── main.py # CLI entry point
-└── README.md
+        log_analyzer/
+        │
+        ├── analyzer/
+        │ ├── init.py
+        │ ├── reader.py # File reading
+        │ ├── parser.py # Application log parser
+        │ ├── analytics.py # App log analytics
+        │ ├── alerts.py # Alert detection
+        │ ├── output.py # CSV / JSON exporters
+        │ ├── nginx_parser.py # Nginx log parser (regex)
+        │ └── nginx_analytics.py # Nginx analytics
+        │
+        ├── sample_logs/
+        │ ├── access.log
+        │ └── nginx_access.log
+        │
+        ├── main.py # CLI entry point
+        └── README.md
 
 
 ---
