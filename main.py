@@ -13,74 +13,80 @@ def main():
     parser = argparse.ArgumentParser(description="Log Analytics & Alerting Tool")
 
     parser.add_argument("--log", required=True, help="Path to log file")
-    parser.add_argument("--threshold", type=int, required=True, help="Error threshold per hour")
+    parser.add_argument("--type", required=True, choices=["nginx", "app"], help="Log type")
+    parser.add_argument("--threshold", type=int, help="Error threshold per hour")
 
     parser.add_argument(
         "--export",
         choices=["none", "csv", "json", "both"],
         default="none",
-        help="Export format"
+        help="Export format (app logs only)"
     )
 
     parser.add_argument("--csv-out", help="CSV output file path")
     parser.add_argument("--json-out", help="JSON output file path")
-    parser.add_argument("--top-urls", action="store_true",help="Option for showing failed urls")
-    parser.add_argument("--top-n",type=int,default=5,help="Number of top failure urls to show")
-    parser.add_argument("--type",type=str,choices=["nginx"],help="Type of logs entered currantly only nginx")
+
+    parser.add_argument("--top-urls", action="store_true", help="Show top failing URLs (nginx)")
+    parser.add_argument("--top-n", type=int, default=5, help="Number of URLs to show")
 
     args = parser.parse_args()
 
-    # ---- Validate export options ----
-    if args.export in ("csv", "both") and not args.csv_out:
-        parser.error("--csv-out is required when export is csv or both")
-
-    if args.export in ("json", "both") and not args.json_out:
-        parser.error("--json-out is required when export is json or both")
-    
-
-    # ---- Read & parse logs ----
+    # ---- Read logs ----
     raw_lines = read_log_lines(args.log)
 
     parsed_logs = []
     for line in raw_lines:
         if args.type == "nginx":
-            record=parse_nginx_log_line(line)
-            if record:
-                parsed_logs.append(record)
+            record = parse_nginx_log_line(line)
         else:
             record = parse_log_line(line)
-            if record:
-                parsed_logs.append(record)
 
-    # ---- Analytics ----
+        if record:
+            parsed_logs.append(record)
+
+    # ---- NGINX ANALYTICS ----
     if args.type == "nginx":
-        #nginx_error_urls=top_failing_urls(record,args.top_n)
-        # ---- Console output for nginx logs ----
-        for url, count in top_failing_urls(parsed_logs,args.top_n):
-            print(f"{url:<20} : {count}")
+        if not args.top_urls:
+            print("No nginx analytics selected. Use --top-urls.")
+            return
 
-        
+        results = top_failing_urls(parsed_logs, args.top_n)
+
+        if not results:
+            print("No failing URLs detected.")
+            return
+
+        print("Top failing URLs (5xx):")
+        for url, count in results:
+            print(f"{url:<25} : {count}")
+
+        return  # nginx path ends here
+
+    # ---- APP LOG ANALYTICS ----
+    if args.threshold is None:
+        parser.error("--threshold is required for app logs")
+
+    error_counts = count_errors_by_hour(parsed_logs)
+    alerts = detect_hourly_alerts(error_counts, args.threshold)
+
+    if not alerts:
+        print("No alerts detected.")
     else:
-        error_counts = count_errors_by_hour(parsed_logs)
-        alerts = detect_hourly_alerts(error_counts, args.threshold)
-        # ---- Console output for non-nginx logs ----
-        if not alerts:
-            print("No alerts detected.")
-        else:
-            for alert in alerts:
-                print("ALERT: High error rate detected")
-                print(f"Hour: {alert['hour']}")
-                print(f"Error count: {alert['count']}")
-                print("-" * 30)
+        for alert in alerts:
+            print("ALERT: High error rate detected")
+            print(f"Hour: {alert['hour']}")
+            print(f"Error count: {alert['count']}")
+            print("-" * 30)
 
-    
-    
-
-    # ---- Export output ----
+    # ---- Export alerts (app logs only) ----
     if args.export in ("csv", "both"):
+        if not args.csv_out:
+            parser.error("--csv-out required for CSV export")
         write_alerts_csv(alerts, args.csv_out)
 
     if args.export in ("json", "both"):
+        if not args.json_out:
+            parser.error("--json-out required for JSON export")
         write_alerts_json(alerts, args.json_out)
 
 
